@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="800dp"
+    android:viewportWidth="400"
+    android:viewportHeight="800">
+
+    <path android:fillColor="#05080C" android:pathData="M0,0h400v800h-400z"/>
+
+    <!-- faint grid -->
+    <path
+        android:strokeColor="#140F2833"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M0,0 L0,800 M50,0 L50,800 M100,0 L100,800 M150,0 L150,800 M200,0 L200,800 M250,0 L250,800 M300,0 L300,800 M350,0 L350,800 M400,0 L400,800 M0,0 L400,0 M0,50 L400,50 M0,100 L400,100 M0,150 L400,150 M0,200 L400,200 M0,250 L400,250 M0,300 L400,300 M0,350 L400,350 M0,400 L400,400 M0,450 L400,450 M0,500 L400,500 M0,550 L400,550 M0,600 L400,600 M0,650 L400,650 M0,700 L400,700 M0,750 L400,750 M0,800 L400,800" />
+
+    <!-- corner HUD brackets -->
+    <path
+        android:strokeColor="#8000E5FF"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M20,60 L20,20 L60,20" />
+    <path
+        android:strokeColor="#8000E5FF"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M340,20 L380,20 L380,60" />
+    <path
+        android:strokeColor="#8000E5FF"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M20,740 L20,780 L60,780" />
+    <path
+        android:strokeColor="#8000E5FF"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M340,780 L380,780 L380,740" />
+</vector>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reflexRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/hud_bg"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/reflexCue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GET READY…"
+            android:textColor="@color/hud_cyan"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.1" />
+
+        <TextView
+            android:id="@+id/reflexResult"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/hud_gold"
+            android:textSize="18sp"
+            android:fontFamily="monospace"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:id="@+id/reflexBest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BEST: —"
+            android:textColor="@color/hud_text"
+            android:textSize="14sp"
+            android:fontFamily="monospace"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tap anywhere the instant the cue fires. Tap again to restart."
+            android:textColor="@color/hud_cyan_dim"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:layout_marginTop="24dp" />
+    </LinearLayout>
+</FrameLayout>

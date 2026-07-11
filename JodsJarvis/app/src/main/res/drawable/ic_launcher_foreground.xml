@@ -1,0 +1,69 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- outer glow -->
+    <path android:pathData="M54,54m-40,0a40,40 0,1,1 80,0a40,40 0,1,1 -80,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="40"
+                android:startColor="#5000E5FF"
+                android:centerColor="#2000E5FF"
+                android:endColor="#0005080C" />
+        </aapt:attr>
+    </path>
+
+    <!-- targeting ring -->
+    <path
+        android:pathData="M54,54m-34,0a34,34 0,1,1 68,0a34,34 0,1,1 -68,0"
+        android:strokeColor="#FF00E5FF"
+        android:strokeWidth="2"
+        android:fillColor="#00000000" />
+
+    <!-- 8 tick marks -->
+    <path
+        android:strokeColor="#FF00E5FF"
+        android:strokeWidth="2.5"
+        android:fillColor="#00000000"
+        android:pathData="
+            M94,54 L88,54
+            M82.28,82.28 L78.05,78.05
+            M54,94 L54,88
+            M25.72,82.28 L29.95,78.05
+            M14,54 L20,54
+            M25.72,25.72 L29.95,29.95
+            M54,14 L54,20
+            M82.28,25.72 L78.05,29.95" />
+
+    <!-- bright core -->
+    <path android:pathData="M54,54m-26,0a26,26 0,1,1 52,0a26,26 0,1,1 -52,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="26"
+                android:startColor="#FFFFFFFF"
+                android:centerColor="#FF00E5FF"
+                android:endColor="#FF063039" />
+        </aapt:attr>
+    </path>
+
+    <!-- inner core ring -->
+    <path
+        android:pathData="M54,54m-26,0a26,26 0,1,1 52,0a26,26 0,1,1 -52,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000" />
+
+    <!-- center bolt / J mark -->
+    <path
+        android:fillColor="#05080C"
+        android:pathData="M50,42h8v14h8l-12,14l-12,-14h8z" />
+</vector>

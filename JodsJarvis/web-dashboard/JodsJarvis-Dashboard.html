@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JodsJarvis — Dashboard</title>
+<style>
+  :root {
+    --bg: #05080C;
+    --panel: rgba(15,40,50,0.35);
+    --cyan: #00E5FF;
+    --cyan-dim: #0F4C58;
+    --gold: #FFC24B;
+    --text: #B0F0FF;
+    --danger: #FF5C5C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      linear-gradient(rgba(5,8,12,0.92), rgba(5,8,12,0.96)),
+      repeating-linear-gradient(0deg, rgba(15,76,88,0.35) 0px, transparent 1px, transparent 50px),
+      repeating-linear-gradient(90deg, rgba(15,76,88,0.35) 0px, transparent 1px, transparent 50px),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .frame { position: relative; width: 100%; max-width: 580px; }
+  .corner { position: absolute; width: 28px; height: 28px; border: 2px solid rgba(0,229,255,0.5); }
+  .corner.tl { top: -10px; left: -10px; border-right: none; border-bottom: none; }
+  .corner.tr { top: -10px; right: -10px; border-left: none; border-bottom: none; }
+  .corner.bl { bottom: -10px; left: -10px; border-right: none; border-top: none; }
+  .corner.br { bottom: -10px; right: -10px; border-left: none; border-top: none; }
+
+  .panel { background: var(--panel); border: 1px solid rgba(0,229,255,0.3); border-radius: 10px; padding: 28px; backdrop-filter: blur(4px); }
+  .hidden { display: none !important; }
+  .logo-wrap { display:flex; justify-content:center; margin-bottom: 8px; }
+  .title { text-align: center; color: var(--cyan); letter-spacing: 3px; font-size: 20px; font-weight: bold; margin: 4px 0 2px; }
+  .subtitle { text-align: center; color: var(--gold); letter-spacing: 2px; font-size: 11px; margin-bottom: 22px; }
+  label { display:block; font-size: 11px; letter-spacing: 1px; color: var(--cyan-dim); margin: 14px 0 4px; }
+  input, select, textarea {
+    width: 100%; background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.35);
+    color: var(--text); font-family: inherit; font-size: 14px; padding: 10px; border-radius: 6px;
+  }
+  textarea { resize: vertical; min-height: 90px; }
+  button {
+    width: 100%; margin-top: 18px; padding: 12px; background: var(--cyan); color: #05080C;
+    border: none; border-radius: 6px; font-family: inherit; font-weight: bold; letter-spacing: 1px; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.secondary { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
+  button.gold { background: var(--gold); }
+  .error { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 14px; }
+  .hint { color: var(--cyan-dim); font-size: 11px; margin-top: 6px; }
+  .credit { text-align: center; color: var(--cyan-dim); font-size: 11px; letter-spacing: 1px; margin-top: 18px; }
+  .tabs { display:flex; gap:8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { flex: 1; text-align: center; padding: 8px 6px; font-size: 11px; letter-spacing: 1px; border: 1px solid rgba(0,229,255,0.3); border-radius: 6px; cursor: pointer; color: var(--cyan-dim); }
+  .tab.active { color: var(--cyan); border-color: var(--cyan); background: rgba(0,229,255,0.08); }
+  .view { display: none; }
+  .view.active { display: block; }
+  .output { white-space: pre-wrap; background: rgba(0,0,0,0.4); border: 1px solid rgba(0,229,255,0.25); border-radius: 6px; padding: 12px; font-size: 12px; max-height: 260px; overflow-y: auto; margin-top: 14px; }
+  #reflexBox {
+    height: 180px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: bold; letter-spacing: 2px; cursor: pointer; background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(0,229,255,0.3); color: var(--cyan); user-select: none;
+  }
+  .guideText { font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; max-height: 340px; overflow-y: auto; }
+  .status { font-size: 11px; color: var(--gold); letter-spacing: 1px; margin-top: 10px; min-height: 14px; }
+  .quotaBar { display:flex; justify-content:space-between; align-items:center; font-size:11px; color: var(--cyan-dim); letter-spacing:1px; margin-bottom: 14px; border-bottom: 1px solid rgba(0,229,255,0.15); padding-bottom: 10px; }
+  .quotaBar.premium { color: var(--gold); }
+  .tierCard { border: 1px solid rgba(0,229,255,0.3); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+  .tierCard .tierName { color: var(--cyan); font-weight: bold; letter-spacing: 1px; font-size: 13px; }
+  .tierCard .tierPrice { color: var(--gold); font-size: 18px; margin: 4px 0; }
+  .tierCard .tierNote { font-size: 11px; color: var(--cyan-dim); }
+  .walletBox { background: rgba(0,0,0,0.4); border: 1px dashed rgba(255,194,75,0.5); border-radius: 6px; padding: 10px; font-size: 12px; word-break: break-all; margin: 10px 0; }
+  .warnBox { border: 1px solid var(--danger); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--danger); margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="corner tl"></div><div class="corner tr"></div>
+  <div class="corner bl"></div><div class="corner br"></div>
+
+  <!-- LOGIN VIEW -->
+  <div class="panel" id="loginView">
+    <div class="logo-wrap">
+      <svg width="90" height="90" viewBox="0 0 108 108">
+        <circle cx="54" cy="54" r="40" fill="url(#glow)"/>
+        <circle cx="54" cy="54" r="34" fill="none" stroke="#00E5FF" stroke-width="2"/>
+        <g stroke="#00E5FF" stroke-width="2.5">
+          <line x1="94" y1="54" x2="88" y2="54"/><line x1="82.28" y1="82.28" x2="78.05" y2="78.05"/>
+          <line x1="54" y1="94" x2="54" y2="88"/><line x1="25.72" y1="82.28" x2="29.95" y2="78.05"/>
+          <line x1="14" y1="54" x2="20" y2="54"/><line x1="25.72" y1="25.72" x2="29.95" y2="29.95"/>
+          <line x1="54" y1="14" x2="54" y2="20"/><line x1="82.28" y1="25.72" x2="78.05" y2="29.95"/>
+        </g>
+        <circle cx="54" cy="54" r="26" fill="url(#core)"/>
+        <circle cx="54" cy="54" r="26" fill="none" stroke="#fff" stroke-width="1.5"/>
+        <path d="M50,42h8v14h8l-12,14l-12,-14h8z" fill="#05080C"/>
+        <defs>
+          <radialGradient id="glow"><stop offset="0%" stop-color="#00E5FF" stop-opacity="0.5"/><stop offset="100%" stop-color="#05080C" stop-opacity="0"/></radialGradient>
+          <radialGradient id="core"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#00E5FF"/><stop offset="100%" stop-color="#063039"/></radialGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="title">J O D S — J A R V I S</div>
+    <div class="subtitle">ADMIN ACCESS REQUIRED</div>
+
+    <label>USERNAME</label>
+    <input id="username" type="text" autocomplete="username">
+    <label>PASSWORD</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <div class="error" id="loginError"></div>
+    <button id="loginButton">AUTHENTICATE</button>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="panel view" id="dashboardView">
+    <div class="quotaBar" id="quotaBar">FREE TIME TODAY: 6h 00m remaining</div>
+
+    <div class="title" style="font-size:16px;">JODS — JARVIS DASHBOARD</div>
+    <div class="subtitle">WORKS ON PC &amp; MOBILE BROWSERS</div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="code">CODE WRITER</div>
+      <div class="tab" data-tab="reflex">REFLEX</div>
+      <div class="tab" data-tab="guide">GUIDE</div>
+      <div class="tab" data-tab="premium">PREMIUM</div>
+    </div>
+
+    <!-- CODE WRITER TAB -->
+    <div class="view active" id="tab-code">
+      <label>YOUR FREE GEMINI API KEY (aistudio.google.com/apikey)</label>
+      <input id="apiKey" type="password" placeholder="Paste your own free key — kept only in this browser tab">
+      <label>LANGUAGE</label>
+      <select id="language">
+        <option>python</option><option>java</option><option>javascript</option>
+        <option>typescript</option><option>c++</option><option>c</option>
+        <option>c#</option><option>html</option><option>php</option>
+        <option>ruby</option><option>go</option><option>rust</option><option>swift</option>
+      </select>
+      <label>WHAT SHOULD IT DO?</label>
+      <textarea id="codeDescription" placeholder="e.g. a calculator, a to-do list, a snake game"></textarea>
+      <button id="generateCodeBtn">GENERATE CODE</button>
+      <div class="status" id="codeStatus"></div>
+      <div class="output hidden" id="codeOutput"></div>
+    </div>
+
+    <!-- REFLEX TAB -->
+    <div class="view" id="tab-reflex">
+      <div id="reflexBox">TAP TO START</div>
+      <div class="status" id="reflexStatus"></div>
+      <div class="hint" id="reflexBest">BEST: —</div>
+    </div>
+
+    <!-- GUIDE TAB -->
+    <div class="view" id="tab-guide">
+      <div class="guideText" id="guideContent"></div>
+    </div>
+
+    <!-- PREMIUM TAB -->
+    <div class="view" id="tab-premium">
+      <div class="tierCard">
+        <div class="tierName">WEEKLY PASS</div>
+        <div class="tierPrice">$1.99</div>
+        <div class="tierNote">Unlimited daily use for 7 days</div>
+      </div>
+      <div class="tierCard">
+        <div class="tierName">MONTHLY PASS</div>
+        <div class="tierPrice">$4.99</div>
+        <div class="tierNote">Unlimited daily use for 30 days — best value for regular use</div>
+      </div>
+      <div class="tierCard">
+        <div class="tierName">LIFETIME</div>
+        <div class="tierPrice">$14.99</div>
+        <div class="tierNote">Pay once, unlimited forever, all future features included</div>
+      </div>
+
+      <label>PAY WITH LTC (Litecoin)</label>
+      <div class="walletBox" id="ltcAddressBox">No wallet address configured yet — see note below.</div>
+      <div class="warnBox">
+        Heads up: there's currently no verified LTC address wired in here.
+        The one originally given doesn't match a real Litecoin address format
+        (real ones look like "L..." or "ltc1..." with no dashes). Send me a
+        real address and I'll drop it in.
+      </div>
+      <div class="hint">
+        This is a manual process for now: pay the amount for your chosen
+        tier to the address above, then message the developer (Jod) your
+        transaction ID. You'll be sent a license key to enter below. True
+        instant automatic verification needs a backend payment service
+        (e.g. NOWPayments, BTCPay Server) — ask if you want that built next.
+      </div>
+
+      <label>ENTER LICENSE KEY</label>
+      <input id="licenseKeyInput" placeholder="Paste the key you were sent">
+      <button class="gold" id="redeemKeyBtn">REDEEM KEY</button>
+      <div class="status" id="premiumStatus"></div>
+    </div>
+
+    <div class="credit">SYSTEM DESIGNED &amp; CREATED BY JOD</div>
+  </div>
+
+  <!-- LOCKED VIEW (shown when free daily time runs out) -->
+  <div class="panel view" id="lockedView">
+    <div class="title" style="font-size:16px;">DAILY FREE TIME USED UP</div>
+    <div class="subtitle">COMES BACK IN <span id="resetCountdown">--:--:--</span></div>
+    <p style="font-size:13px; line-height:1.6;">
+      You've used your 6 free hours for today. It resets automatically at
+      midnight, or go Premium in the tab below for unlimited access right now.
+    </p>
+    <button id="goPremiumFromLockBtn">SEE PREMIUM PLANS</button>
+    <div class="credit">SYSTEM DESIGNED &amp; CREATED BY JOD</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------
+  // NOTE ON STORAGE: this uses localStorage so your daily quota and
+  // premium status persist between visits. That only works when this file
+  // is opened directly in a real browser (which is its intended use) —
+  // if you're viewing it inside an in-chat preview instead of as a
+  // downloaded file, storage may not persist between reloads there.
+  // ---------------------------------------------------------------------
+
+  const VALID_USER = "mridul";
+  const VALID_PASS = "1212rr";
+  const DAILY_FREE_SECONDS = 6 * 60 * 60; // 6 hours
+
+  // Sample license keys for the manual-redemption flow (see PREMIUM tab).
+  // Replace/extend this list yourself as you manually sell passes.
+  // NOTE: any check done only in browser JS can be read via "view source" —
+  // this deters casual bypass but is not real security. A backend is
+  // needed for that; see the note in the Premium tab.
+  const VALID_LICENSE_KEYS = [
+    "JODS-DEMO-WEEK-0001",
+    "JODS-DEMO-MONTH-0001",
+    "JODS-DEMO-LIFE-0001"
+  ];
+
+  const $ = (id) => document.getElementById(id);
+
+  function todayString() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  }
+
+  function loadUsage() {
+    try {
+      const raw = localStorage.getItem("jods_usage");
+      if (!raw) return { date: todayString(), usedSeconds: 0 };
+      const parsed = JSON.parse(raw);
+      if (parsed.date !== todayString()) return { date: todayString(), usedSeconds: 0 };
+      return parsed;
+    } catch (e) {
+      return { date: todayString(), usedSeconds: 0 };
+    }
+  }
+
+  function saveUsage(usage) {
+    try { localStorage.setItem("jods_usage", JSON.stringify(usage)); } catch (e) {}
+  }
+
+  function isPremium() {
+    try { return localStorage.getItem("jods_premium") === "true"; } catch (e) { return false; }
+  }
+
+  function setPremium(val) {
+    try { localStorage.setItem("jods_premium", val ? "true" : "false"); } catch (e) {}
+  }
+
+  let usage = loadUsage();
+  let quotaTimer = null;
+
+  function formatHm(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return `${h}h ${String(m).padStart(2,'0')}m`;
+  }
+
+  function msUntilMidnight() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    return next - now;
+  }
+
+  function updateQuotaUI() {
+    const bar = $("quotaBar");
+    if (isPremium()) {
+      bar.textContent = "PREMIUM — UNLIMITED ACCESS";
+      bar.classList.add("premium");
+      return;
+    }
+    bar.classList.remove("premium");
+    const remaining = Math.max(0, DAILY_FREE_SECONDS - usage.usedSeconds);
+    bar.textContent = `FREE TIME TODAY: ${formatHm(remaining)} remaining`;
+
+    if (remaining <= 0) {
+      showLockedScreen();
+    }
+  }
+
+  function showLockedScreen() {
+    if (quotaTimer) clearInterval(quotaTimer);
+    $("dashboardView").classList.remove("active");
+    $("lockedView").classList.add("active");
+    tickLockCountdown();
+    setInterval(tickLockCountdown, 1000);
+  }
+
+  function tickLockCountdown() {
+    const ms = msUntilMidnight();
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    $("resetCountdown").textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function startQuotaTracking() {
+    if (isPremium()) { updateQuotaUI(); return; }
+    updateQuotaUI();
+    quotaTimer = setInterval(() => {
+      usage.usedSeconds += 1;
+      if (usage.usedSeconds % 5 === 0) saveUsage(usage);
+      updateQuotaUI();
+    }, 1000);
+  }
+
+  // ---- Login ----
+  function tryLogin() {
+    const u = $("username").value.trim();
+    const p = $("password").value;
+    if (u === VALID_USER && p === VALID_PASS) {
+      $("loginView").classList.add("hidden");
+      $("dashboardView").classList.add("active");
+      renderGuide();
+      updatePremiumStatusText();
+      startQuotaTracking();
+    } else {
+      $("loginError").textContent = "Invalid username or password.";
+    }
+  }
+  $("loginButton").addEventListener("click", tryLogin);
+  $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") tryLogin(); });
+
+  // ---- Tabs ----
+  document.querySelectorAll(".tab").forEach((tabEl) => {
+    tabEl.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll('.view[id^="tab-"]').forEach(v => v.classList.remove("active"));
+      tabEl.classList.add("active");
+      $("tab-" + tabEl.dataset.tab).classList.add("active");
+    });
+  });
+  $("goPremiumFromLockBtn").addEventListener("click", () => {
+    $("lockedView").classList.remove("active");
+    $("dashboardView").classList.add("active");
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll('.view[id^="tab-"]').forEach(v => v.classList.remove("active"));
+    document.querySelector('.tab[data-tab="premium"]').classList.add("active");
+    $("tab-premium").classList.add("active");
+  });
+
+  // ---- Code Writer ----
+  const EXT = {python:"py",java:"java",javascript:"js",typescript:"ts","c++":"cpp",c:"c","c#":"cs",
+    html:"html",php:"php",ruby:"rb",go:"go",rust:"rs",swift:"swift"};
+
+  async function generateCode() {
+    const key = $("apiKey").value.trim();
+    const lang = $("language").value;
+    const desc = $("codeDescription").value.trim();
+    const statusEl = $("codeStatus");
+    const outputEl = $("codeOutput");
+
+    if (!key) { statusEl.textContent = "Paste your free Gemini API key first (aistudio.google.com/apikey)."; return; }
+    if (!desc) { statusEl.textContent = "Describe what the code should do."; return; }
+
+    statusEl.textContent = "Generating...";
+    outputEl.classList.add("hidden");
+
+    const prompt = `Write a complete, working ${lang} program for the following request. Return ONLY the raw code, no explanation, no markdown fences: ${desc}`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      if (!res.ok) { statusEl.textContent = "Generation failed — check your API key."; return; }
+      let code = data?.candidates?.[0]?.content?.parts?.[0]?.text || "// No code returned, try rephrasing.";
+      code = code.trim().replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
+      statusEl.textContent = `Done. (${lang} — .${EXT[lang] || 'txt'})`;
+      outputEl.textContent = code;
+      outputEl.classList.remove("hidden");
+    } catch (e) {
+      statusEl.textContent = "Couldn't reach the code-generation service: " + e.message;
+    }
+  }
+  $("generateCodeBtn").addEventListener("click", generateCode);
+
+  // ---- Reflex Trainer ----
+  let reflexState = "idle";
+  let cueTime = 0;
+  let bestMs = null;
+  let reflexTimer = null;
+
+  function reflexTap() {
+    const box = $("reflexBox");
+    const statusEl = $("reflexStatus");
+
+    if (reflexState === "idle") {
+      reflexState = "waiting";
+      box.textContent = "GET READY…";
+      box.style.background = "rgba(0,0,0,0.3)";
+      box.style.color = "#00E5FF";
+      statusEl.textContent = "";
+      const delay = 1500 + Math.random() * 3000;
+      reflexTimer = setTimeout(() => {
+        reflexState = "ready";
+        cueTime = Date.now();
+        box.textContent = "TAP NOW!";
+        box.style.background = "#B00020";
+        box.style.color = "#fff";
+      }, delay);
+      return;
+    }
+    if (reflexState === "waiting") {
+      clearTimeout(reflexTimer);
+      reflexState = "idle";
+      box.textContent = "TOO EARLY — TAP TO RETRY";
+      box.style.background = "rgba(0,0,0,0.3)";
+      box.style.color = "#00E5FF";
+      return;
+    }
+    if (reflexState === "ready") {
+      const reaction = Date.now() - cueTime;
+      reflexState = "idle";
+      box.style.background = "rgba(0,0,0,0.3)";
+      box.style.color = "#00E5FF";
+      box.textContent = "TAP TO GO AGAIN";
+      statusEl.textContent = `REACTION: ${reaction} ms` + (bestMs === null || reaction < bestMs ? " — NEW BEST!" : "");
+      if (bestMs === null || reaction < bestMs) {
+        bestMs = reaction;
+        $("reflexBest").textContent = `BEST: ${bestMs} ms`;
+      }
+    }
+  }
+  $("reflexBox").addEventListener("click", reflexTap);
+
+  // ---- Premium / license redemption ----
+  function updatePremiumStatusText() {
+    $("premiumStatus").textContent = isPremium() ? "Premium is active on this browser." : "";
+  }
+  $("redeemKeyBtn").addEventListener("click", () => {
+    const entered = $("licenseKeyInput").value.trim().toUpperCase();
+    if (VALID_LICENSE_KEYS.includes(entered)) {
+      setPremium(true);
+      $("premiumStatus").textContent = "Premium unlocked. Thank you!";
+      updateQuotaUI();
+    } else {
+      $("premiumStatus").textContent = "That key wasn't recognized.";
+    }
+  });
+
+  // ---- Strategy Guide ----
+  function renderGuide() {
+    $("guideContent").textContent =
+`SENSITIVITY & CONTROLS
+General: 90-100 | Red Dot: slightly below
+2x Scope: ~85% of Red Dot | 4x: lower again
+Sniper Scope: 30-60 (precision over speed)
+Free Look: 70-80
+Tune one slider at a time in Training Mode.
+
+GLOO WALL TIMING
+- Wall BETWEEN you and the gunfire.
+- Peek-and-wall: bait a shot, wall as you retreat.
+- Pre-place at choke points before a fight.
+- Save 1-2 walls for the final circle.
+Vs Shotguns: wall the instant you hear the shot.
+Vs SMG/AR: even a late wall breaks their spray.
+Vs Snipers: reposition before their second shot.
+
+REFLEX TRAINING
+Use the REFLEX tab. 10-15 reps a session.
+Most players plateau ~180-220ms with practice.
+
+FIGHT-WINNING TECHNIQUE
+- Sound before sight: react to audio, don't
+  wait to visually confirm.
+- Know your nearest high ground before a fight.
+- Long fight = assume a third squad is coming.
+- Carry one close-range + one mid/long weapon.
+- Disengage behind cover before healing.
+- Rotate early — most deaths happen in the zone.
+
+This guide trains YOUR OWN reactions and
+decisions. It does not automate any match.`;
+  }
+})();
+</script>
+</body>
+</html>
