@@ -22,14 +22,16 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    # 3. Build the application inside the subfolder
+    # 3. Set up Gradle dynamically (fixes missing wrapper)
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+
+    # 4. Build the application using global gradle
     - name: Build with Gradle
-      run: |
-        chmod +x ./gradlew
-        ./gradlew build
+      run: gradle build
       working-directory: JodsJarvis
 
-    # 4. Automatically create a Release and upload the built file
+    # 5. Automatically create a Release and upload the built file
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
